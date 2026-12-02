@@ -219,6 +219,63 @@ result = teller.get_relation_reading(
 print(result)
 ```
 
+### 关于 v1 / v2 双实现
+
+仓库保留了 `fortune_teller.py`（v1）与 `fortune_teller_v2.py`（v2）两代实现，这是**有意设计的兼容分层**，不是重复代码：
+
+| 模块 | 定位 | 使用者 |
+|---|---|---|
+| `fortune_teller.py` / `share_image.py`（v1） | 稳定兼容层，含 `health_check()` 等 v1 独有接口 | `backend/__init__.py`、`tests/test_core.py`、`app.py` 的 v2 导入失败回退 |
+| `fortune_teller_v2.py` / `share_image_v2.py`（v2） | 功能增强层，含年龄计算、内容安全过滤、多主题分享图 | `app.py`、`cli.py` 的主路径 |
+
+> 由于 v2 尚未覆盖 `health_check()` 等 v1 接口，且 `app.py` 依赖 v1 作为导入回退，**不要直接删除 v1**。未来 v2 完全对齐接口后可统一收敛为单一实现。
+
+---
+
+## 🚢 部署
+
+### Streamlit Community Cloud（最简单，免费）
+
+1. Fork 本仓库到你的 GitHub 账号
+2. 打开 [share.streamlit.io](https://share.streamlit.io)，用 GitHub 登录
+3. 新建 App：Repository 选你的 fork，Main file 填 `app.py`
+4. 在 Advanced settings → Secrets 填入：
+   ```toml
+   OPENAI_API_KEY = "sk-..."
+   ```
+5. Deploy，得到公开链接（无 Key 时应用自动进入 Mock 模式，界面会提示）
+
+### Docker（自托管）
+
+```bash
+# 构建
+docker build -t ai-fortune-teller .
+
+# 运行（真实模式）
+docker run -d -p 8501:8501 \
+  -e OPENAI_API_KEY="sk-..." \
+  ai-fortune-teller
+
+# 无 Key 的 Mock 模式也能跑
+docker run -d -p 8501:8501 ai-fortune-teller
+```
+
+访问 `http://localhost:8501`。构建细节见仓库根目录的 `Dockerfile`。
+
+### 反向代理要点
+
+生产环境置于 Nginx 后时，需开启 WebSocket 支持（Streamlit 依赖它）：
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8501;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_read_timeout 86400;
+}
+```
+
 ---
 
 ## 🎯 设计理念
