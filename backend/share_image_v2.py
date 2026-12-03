@@ -6,6 +6,7 @@
 支持多种主题风格，一键生成，方便分享朋友圈
 """
 
+import logging
 import os
 import random
 from datetime import datetime
@@ -23,6 +24,32 @@ try:
     PIL_AVAILABLE = True
 except ImportError:
     PIL_AVAILABLE = False
+
+logger = logging.getLogger(__name__)
+
+# ========== 中文字体候选 ==========
+# 只列真正包含 CJK 字形的字体：DejaVu 一类的西文字体虽然随处可见，
+# 但拿它渲染中文只会得到方框（tofu），所以不能放进候选表。
+# 顺序按平台从"系统自带且美观"到"兜底"，跨平台按路径是否存在自动跳过。
+CJK_FONT_CANDIDATES: Tuple[str, ...] = (
+    # macOS
+    "/System/Library/Fonts/PingFang.ttc",
+    "/System/Library/Fonts/STHeiti Light.ttc",
+    "/System/Library/Fonts/Hiragino Sans GB.ttc",
+    "/Library/Fonts/Arial Unicode.ttf",
+    # Windows
+    "C:/Windows/Fonts/msyh.ttc",
+    "C:/Windows/Fonts/msyhbd.ttc",
+    "C:/Windows/Fonts/simhei.ttf",
+    "C:/Windows/Fonts/simsun.ttc",
+    # Linux（Docker 镜像里由 fonts-wqy-microhei / fonts-noto-cjk 提供）
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "/usr/share/fonts/truetype/arphic/uming.ttc",
+)
 
 # ========== 预设主题 ==========
 THEMES = {
@@ -88,33 +115,28 @@ def create_gradient_background(width: int, height: int, colors: list) -> Image.I
 
 
 def load_font(size: int, font_family: str = "default") -> Optional[ImageFont.FreeTypeFont]:
-    """加载字体，支持多种操作系统"""
+    """加载中文字体，支持多种操作系统
+
+    只在 CJK_FONT_CANDIDATES 里挑选：DejaVu 这类西文字体虽然几乎总存在，
+    但不含汉字字形，一旦选中会让整张图的中文变成方框（tofu），
+    因此宁可回退到内置位图字体并告警，也不把它当候选。
+    """
     if not PIL_AVAILABLE:
         return None
 
-    # 尝试的字体路径列表
-    font_paths = [
-        # macOS
-        "/System/Library/Fonts/PingFang.ttc",
-        "/System/Library/Fonts/STHeiti Light.ttc",
-        "/Library/Fonts/Arial Unicode.ttf",
-        # Windows
-        "C:/Windows/Fonts/msyh.ttc",
-        "C:/Windows/Fonts/simhei.ttf",
-        "C:/Windows/Fonts/simsun.ttc",
-        # Linux
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
-    ]
+    for path in CJK_FONT_CANDIDATES:
+        if not os.path.exists(path):
+            continue
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            # 文件存在但不是 Pillow 能解析的字体格式，继续试下一个
+            continue
 
-    for path in font_paths:
-        if os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, size)
-            except Exception:
-                continue
-
-    # 都找不到就用默认字体
+    logger.warning(
+        "未找到可用的中文字体，已回退到 Pillow 内置位图字体，图中中文会显示为方框。"
+        " Linux/Docker 环境请安装 fonts-wqy-microhei 或 fonts-noto-cjk。"
+    )
     return ImageFont.load_default()
 
 
@@ -134,8 +156,9 @@ def wrap_text(text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list:
         try:
             bbox = font.getbbox(test_line)
             line_width = bbox[2] - bbox[0]
-        except:
-            line_width = len(test_line) * font.size
+        except (AttributeError, OSError, ValueError):
+            # 内置位图字体没有 getbbox，按字符数粗略估算
+            line_width = len(test_line) * getattr(font, "size", 12)
 
         if line_width > max_width and current_line:
             lines.append(current_line)
@@ -235,8 +258,8 @@ def generate_share_image(
     try:
         bbox = footer_font.getbbox(watermark)
         text_width = bbox[2] - bbox[0]
-    except:
-        text_width = len(watermark) * footer_font.size
+    except (AttributeError, OSError, ValueError):
+        text_width = len(watermark) * getattr(footer_font, "size", 12)
     draw.text(
         (width - padding - text_width, y),
         watermark,

@@ -10,9 +10,12 @@ LABEL description="AI 算命大师 - 温暖有趣的 AI 命理解读"
 LABEL version="1.0.0"
 
 # 系统依赖
+# fonts-wqy-microhei：Pillow 生成分享图时渲染中文所需的 CJK 字体。
+# slim 镜像默认不含任何中文字体，缺了它图里的中文会全变成方框。
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     curl \
+    fonts-wqy-microhei \
     && rm -rf /var/lib/apt/lists/*
 
 # 设置工作目录

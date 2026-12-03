@@ -41,11 +41,12 @@ def generate_share_image(content: str, title: str = "AI 运势预测") -> BytesI
 
         # 尝试加载字体，如果找不到就用默认
         try:
-            # 常见的中文字体路径
+            # 只列含 CJK 字形的字体：DejaVu 等西文字体虽然常见，但会把中文渲染成方框
             font_paths = [
                 "/System/Library/Fonts/PingFang.ttc",  # macOS
                 "C:/Windows/Fonts/msyh.ttc",  # Windows
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",  # Linux
+                "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",  # Linux (Noto)
+                "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",  # Linux (文泉驿)
             ]
 
             font_path = None
