@@ -175,9 +175,9 @@ class FortuneTeller:
             error_msg = str(e)
 
             if "Invalid" in error_msg or "invalid" in error_msg or "401" in error_msg:
-                raise APIKeyInvalidException("API Key 无效，请检查")
+                raise APIKeyInvalidException("API Key 无效，请检查") from e
             if "timeout" in error_msg.lower() or "timed out" in error_msg.lower():
-                raise APITimeoutException("API 调用超时，请稍后重试")
+                raise APITimeoutException("API 调用超时，请稍后重试") from e
 
             raise
 

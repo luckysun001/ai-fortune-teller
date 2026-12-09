@@ -178,4 +178,4 @@ try:
 except ValueError as e:
     import warnings
 
-    warnings.warn(f"配置校验警告: {e}", RuntimeWarning)
+    warnings.warn(f"配置校验警告: {e}", RuntimeWarning, stacklevel=2)
