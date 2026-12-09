@@ -18,10 +18,7 @@ HumanMessage: Any = None
 SystemMessage: Any = None
 
 try:
-    from langchain.schema import (  # type: ignore[no-redef]  # noqa: F401
-        HumanMessage,
-        SystemMessage,
-    )
+    from langchain.schema import HumanMessage, SystemMessage  # type: ignore[no-redef]  # noqa: F401
     from langchain_openai import ChatOpenAI  # type: ignore[no-redef,assignment]
 
     LANGCHAIN_AVAILABLE = True
