@@ -51,7 +51,7 @@ TEST_CASES = [
 def batch_test(api_key: str, model: str = "deepseek-chat", prompt_version: str = "v2"):
     """批量测试多个案例"""
 
-    teller = FortuneTeller(model=model, api_key=api_key)
+    teller = FortuneTeller(model_profile=model, api_key=api_key)
 
     # 切换 Prompt 版本
     if prompt_version == "v2":
@@ -103,7 +103,7 @@ def batch_test(api_key: str, model: str = "deepseek-chat", prompt_version: str =
 def compare_prompts(api_key: str, case_idx: int = 0):
     """对比两个版本的 Prompt 效果"""
 
-    teller = FortuneTeller(model="deepseek-chat", api_key=api_key)
+    teller = FortuneTeller(model_profile="deepseek-chat", api_key=api_key)
     case = TEST_CASES[case_idx]
 
     print("=" * 80)

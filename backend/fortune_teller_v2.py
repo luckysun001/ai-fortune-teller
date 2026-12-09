@@ -9,20 +9,20 @@ AI 运势预测核心类 - 优化版
 import datetime
 import os
 import time
-from typing import Optional
+from typing import Any, Optional
 
 # 先尝试导入 LangChain，不可用也没关系
 LANGCHAIN_AVAILABLE = False
-ChatOpenAI = None
-HumanMessage = None
-SystemMessage = None
+ChatOpenAI: Any = None
+HumanMessage: Any = None
+SystemMessage: Any = None
 
 try:
-    from langchain.schema import (  # noqa: F401  (optional-dependency probe)
+    from langchain.schema import (  # type: ignore[no-redef]  # noqa: F401
         HumanMessage,
         SystemMessage,
     )
-    from langchain_openai import ChatOpenAI
+    from langchain_openai import ChatOpenAI  # type: ignore[no-redef,assignment]
 
     LANGCHAIN_AVAILABLE = True
 except ImportError:
@@ -91,7 +91,7 @@ class FortuneTeller:
             else:
                 logger.warning(f"⚠️  Prompt 文件不存在: {full_path}")
 
-    def _init_llm(self) -> Optional:
+    def _init_llm(self) -> Optional[Any]:
         """初始化 LLM 客户端"""
         if not LANGCHAIN_AVAILABLE:
             logger.warning("⚠️  LangChain 未安装，只能用模拟模式")
@@ -350,7 +350,7 @@ class FortuneTeller:
             age=age,
         )
 
-        return self._call_llm(prompt, request_type="fortune")
+        return str(self._call_llm(prompt, request_type="fortune"))
 
     @cached
     def get_daily_fortune(
@@ -369,7 +369,7 @@ class FortuneTeller:
             today=today,
         )
 
-        return self._call_llm(prompt, request_type="daily")
+        return str(self._call_llm(prompt, request_type="daily"))
 
     @cached
     def get_relation_reading(
@@ -391,7 +391,7 @@ class FortuneTeller:
             relation_type=relation_type,
         )
 
-        return self._call_llm(prompt, request_type="relation")
+        return str(self._call_llm(prompt, request_type="relation"))
 
     def get_stats(self) -> dict:
         """获取运行统计数据"""

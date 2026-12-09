@@ -8,9 +8,10 @@
 import os
 from datetime import datetime
 from io import BytesIO
+from typing import Any, Optional
 
 
-def generate_share_image(content: str, title: str = "AI 运势预测") -> BytesIO:
+def generate_share_image(content: str, title: str = "AI 运势预测") -> Optional[BytesIO]:
     """
     生成分享图片
 
@@ -55,6 +56,10 @@ def generate_share_image(content: str, title: str = "AI 运势预测") -> BytesI
                     font_path = p
                     break
 
+            # PIL 不同版本字体类型不同（FreeTypeFont / ImageFont），统一用 Any 标注避免版本耦合
+            title_font: Any
+            content_font: Any
+            footer_font: Any
             if font_path:
                 title_font = ImageFont.truetype(font_path, 48)
                 content_font = ImageFont.truetype(font_path, 28)

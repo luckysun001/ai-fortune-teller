@@ -14,7 +14,7 @@ import json
 import time
 from collections import OrderedDict
 from functools import wraps
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple, Type
 
 from .logger import logger
 
@@ -69,7 +69,7 @@ def retry(
     max_attempts: int = 3,
     delay_seconds: float = 1.0,
     backoff: float = 2.0,
-    exceptions: Tuple[Exception, ...] = (Exception,),
+    exceptions: Tuple[Type[Exception], ...] = (Exception,),
     on_retry: Optional[Callable[[int, Exception], None]] = None,
 ):
     """

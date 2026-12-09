@@ -11,7 +11,7 @@ import os
 import random
 from datetime import datetime
 from io import BytesIO
-from typing import Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 try:
     from PIL import (  # noqa: F401  (optional-dependency probe)
@@ -114,7 +114,7 @@ def create_gradient_background(width: int, height: int, colors: list) -> Image.I
     return base
 
 
-def load_font(size: int, font_family: str = "default") -> Optional[ImageFont.FreeTypeFont]:
+def load_font(size: int, font_family: str = "default") -> Any:
     """加载中文字体，支持多种操作系统
 
     只在 CJK_FONT_CANDIDATES 里挑选：DejaVu 这类西文字体虽然几乎总存在，
@@ -140,7 +140,7 @@ def load_font(size: int, font_family: str = "default") -> Optional[ImageFont.Fre
     return ImageFont.load_default()
 
 
-def wrap_text(text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list:
+def wrap_text(text: str, font: Any, max_width: int) -> list:
     """自动换行"""
     lines = []
     current_line = ""
@@ -198,7 +198,7 @@ def generate_share_image(
         print("⚠️  请先安装 Pillow: pip install pillow")
         return None
 
-    theme_config = THEMES.get(theme, THEMES["warm"])
+    theme_config: Dict[str, Any] = THEMES.get(theme, THEMES["warm"])
     width, height = size
 
     # 1. 创建渐变背景

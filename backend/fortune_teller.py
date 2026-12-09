@@ -17,12 +17,12 @@ from typing import Any, Dict, Optional, Tuple
 
 # 先尝试导入 LangChain
 LANGCHAIN_AVAILABLE = False
-ChatOpenAI = None
-HumanMessage = None
+ChatOpenAI: Any = None
+HumanMessage: Any = None
 
 try:
-    from langchain.schema import HumanMessage
-    from langchain_openai import ChatOpenAI
+    from langchain.schema import HumanMessage  # type: ignore[no-redef,assignment]
+    from langchain_openai import ChatOpenAI  # type: ignore[no-redef,assignment]
 
     LANGCHAIN_AVAILABLE = True
 except ImportError:
@@ -178,7 +178,7 @@ class FortuneTeller:
 
             messages = [HumanMessage(content=prompt)]
             response = self.llm.invoke(messages)
-            result = response.content
+            result = str(response.content)
 
             # 内容安全检查
             if SAFETY_CONFIG["enable_moderation"]:
@@ -376,7 +376,7 @@ class FortuneTeller:
             today=today,
         )
 
-        return self._call_llm(prompt, request_type="daily")
+        return str(self._call_llm(prompt, request_type="daily"))
 
     @cached
     def get_fortune(
@@ -406,7 +406,7 @@ class FortuneTeller:
             age=age,
         )
 
-        return self._call_llm(prompt, request_type="fortune")
+        return str(self._call_llm(prompt, request_type="fortune"))
 
     @cached
     def get_relation_reading(
@@ -440,7 +440,7 @@ class FortuneTeller:
             relation_type=relation_type,
         )
 
-        return self._call_llm(prompt, request_type="relation")
+        return str(self._call_llm(prompt, request_type="relation"))
 
     def get_stats(self) -> Dict[str, Any]:
         """
